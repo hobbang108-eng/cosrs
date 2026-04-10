@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>COSRX | 맞춤형 피부 진단</title>
+    <style>
+        /* [공통 디자인] */
+        :root { --main-black: #000; --text-gray: #666; --bg-white: #fff; }
+        body { margin: 0; font-family: 'Apple SD Gothic Neo', sans-serif; background-color: #f9f9f9; color: var(--main-black); -webkit-font-smoothing: antialiased; }
+        
+        header { background: var(--bg-white); padding: 20px 0; border-bottom: 1px solid #eee; text-align: center; position: sticky; top: 0; z-index: 100; }
+        #logo { font-size: 1.8rem; font-weight: 900; letter-spacing: 2px; margin: 0; }
+        #subtitle { font-size: 0.7rem; color: var(--text-gray); letter-spacing: 1px; margin-top: 4px; }
+
+        main { display: flex; justify-content: center; align-items: center; min-height: calc(100vh - 100px); padding: 20px; }
+        
+        /* [박스 디자인] */
+        .card { 
+            background: var(--bg-white); width: 100%; max-width: 500px; padding: 40px 25px; 
+            border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; 
+        }
+
+        h1 { font-size: 1.6rem; line-height: 1.4; margin-bottom: 25px; word-break: keep-all; }
+        h2 { font-size: 1.3rem; margin-bottom: 25px; line-height: 1.4; }
+
+        .product-img { 
+            width: 100%; max-width: 240px; height: auto; margin: 10px auto 30px; 
+            display: block; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.08));
+        }
+
+        /* [버튼 디자인] */
+        button { 
+            display: block; width: 100%; padding: 18px; margin: 12px 0; 
+            background: var(--main-black); color: var(--bg-white); 
+            border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; 
+            cursor: pointer; transition: 0.2s;
+        }
+        button:active { transform: scale(0.97); }
+        .btn-restart { background: #eee; color: #333; margin-top: 20px; }
+
+        .step { display: none; }
+        .active { display: block; }
+
+        /* [기기별 반응형 조절] */
+        @media (max-width: 768px) {
+            .card { padding: 30px 20px; box-shadow: none; border-radius: 0; background: transparent; }
+            h1 { font-size: 1.4rem; }
+            #logo { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 id="logo">COSRX</h1>
+    <div id="subtitle">REGIMEN BUILDER</div>
+</header>
+
+<main>
+    <div id="landing-page" class="card active">
+        <h1>지금 당신의 피부 고민은<br>무엇인가요?</h1>
+        <img src="https://img.hwahae.co.kr/commerce/goods/20250530_083126_1000_%EB%8D%946%ED%8E%A9%ED%83%80%EC%9D%B4%EB%93%9C%EB%B6%80%EC%8A%A4%ED%84%B0%EC%84%B8%EB%9F%BC_%EB%88%84%EB%81%BC.jpg" alt="Product" class="product-img">
+        <button onclick="showStep(1)">진단하기</button>
+        <p style="font-size: 0.8rem; color: #999;">30초면 끝나는 나만의 루틴 찾기</p>
+    </div>
+
+    <div id="builder-page" class="card" style="display:none;">
+        <div class="step" id="step1">
+            <h2>Q1. 당신의 피부 타입은?</h2>
+            <button onclick="next(1, 'dry')">푸석한 건성</button>
+            <button onclick="next(1, 'oily')">번들거리는 지성</button>
+        </div>
+
+        <div class="step" id="step2">
+            <h2>Q2. 가장 큰 고민은?</h2>
+            <button onclick="next(2, 'acne')">트러블 및 모공</button>
+            <button onclick="next(2, 'aging')">탄력 및 잔주름</button>
+        </div>
+
+        <div class="step" id="result">
+            <h2>✨ 추천 제품 ✨</h2>
+            <div id="res-text" style="line-height: 1.7; margin-bottom: 20px;"></div>
+            <button class="btn-restart" onclick="location.reload()">다시 하기</button>
+        </div>
+    </div>
+</main>
+
+<script>
+    let data = { type: '', concern: '' };
+
+    function showStep(s) {
+        document.getElementById('landing-page').style.display = 'none';
+        document.getElementById('builder-page').style.display = 'block';
+        document.getElementById('step1').classList.add('active');
+    }
+
+    function next(s, v) {
+        if(s===1) data.type = v;
+        if(s===2) data.concern = v;
+
+        document.getElementById('step'+s).classList.remove('active');
+        let nextEl = document.getElementById('step'+(s+1));
+        
+        if(nextEl) nextEl.classList.add('active');
+        else finish();
+    }
+
+    function finish() {
+        document.getElementById('result').classList.add('active');
+        const txt = document.getElementById('res-text');
+        if(data.type==='oily' && data.concern==='acne') {
+            txt.innerHTML = "<strong>AC 컬렉션 스팟 세럼</strong><br>피지를 잡고 트러블을 빠르게 진정시켜요.";
+        } else if(data.type==='dry' && data.concern==='aging') {
+            txt.innerHTML = "<strong>더 6 펩타이드 스킨 부스터</strong><br>탄력을 채워 탱탱한 피부결을 만들어줍니다.";
+        } else {
+            txt.innerHTML = "<strong>풀핏 프로폴리스 앰플</strong><br>건강한 윤기와 보습을 꽉 채워줍니다.";
+        }
+    }
+</script>
+
+</body>
+</html>
